@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DailySpark - Your Daily Dose of Motivation</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/react@17/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@17/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        :root {
+            --primary: #4a6fa5;
+            --primary-light: #6b8cbc;
+            --primary-dark: #3a5784;
+            --secondary: #ff7e5f;
+            --light-bg: #f8f9fa;
+            --light-text: #333;
+            --light-card: #ffffff;
+            --light-border: #e0e0e0;
+            --dark-bg: #121212;
+            --dark-text: #f5f5f5;
+            --dark-card: #1e1e1e;
+            --dark-border: #333;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--light-bg);
+            color: var(--light-text);
+            transition: var(--transition);
+        }
+
+        body.dark-mode {
+            background-color: var(--dark-bg);
+            color: var(--dark-text);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        header {
+            padding: 20px 0;
+            box-shadow: var(--shadow);
+            background-color: var(--light-card);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            transition: var(--transition);
+        }
+
+        body.dark-mode header {
+            background-color: var(--dark-card);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .logo i {
+            color: var(--secondary);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: inherit;
+            font-weight: 500;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        nav a.active {
+            color: var(--primary);
+        }
+
+        nav a.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: var(--primary);
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: inherit;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            transform: rotate(30deg);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 80px 0;
+            text-align: center;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 40px;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            animation: fadeInUp 1s ease;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto 30px;
+            animation: fadeInUp 1s ease 0.2s both;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 12px 30px;
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            animation: fadeInUp 1s ease 0.4s both;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Quote of the Day */
+        .quote-of-day {
+            background-color: var(--light-card);
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: var(--shadow);
+            margin-bottom: 40px;
+            transition: var(--transition);
+            animation: fadeIn 1s ease;
+        }
+
+        body.dark-mode .quote-of-day {
+            background-color: var(--dark-card);
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quote-content {
+            font-size: 1.5rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            font-style: italic;
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .quote-content::before {
+            content: '"';
+            font-size: 4rem;
+            position: absolute;
+            left: -10px;
+            top: -20px;
+            color: var(--primary-light);
+            opacity: 0.3;
+        }
+
+        .quote-author {
+            text-align: right;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 30px;
+        }
+
+        .share-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .share-button {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 30px;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .whatsapp {
+            background-color: #25D366;
+            color: white;
+        }
+
+        .twitter {
+            background-color: #1DA1F2;
+            color: white;
+        }
+
+        .facebook {
+            background-color: #4267B2;
+            color: white;
+        }
+
+        .copy {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .share-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Search and Categories */
+        .search-section {
+            margin-bottom: 40px;
+        }
+
+        .search-bar {
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 1px solid var(--light-border);
+            border-radius: 30px 0 0 30px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        body.dark-mode .search-bar input {
+            background-color: var(--dark-card);
+            border-color: var(--dark-border);
+            color: var(--dark-text);
+        }
+
+        .search-bar button {
+            padding: 0 25px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 0 30px 30px 0;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .search-bar button:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .categories {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .category {
+            padding: 8px 20px;
+            background-color: var(--light-card);
+            border: 1px solid var(--light-border);
+            border-radius: 30px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        body.dark-mode .category {
+            background-color: var(--dark-card);
+            border-color: var(--dark-border);
+        }
+
+        .category:hover, .category.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Quote Library */
+        .quote-library {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 60px;
+        }
+
+        .quote-card {
+            background-color: var(--light-card);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            animation: fadeIn 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.dark-mode .quote-card {
+            background-color: var(--dark-card);
+        }
+
+        .quote-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .quote-text {
+            font-size: 1.1rem;
+            line-height: 1.5;
+            margin-bottom: 15px;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .quote-text::before {
+            content: '"';
+            font-size: 3rem;
+            position: absolute;
+            left: -10px;
+            top: -15px;
+            color: var(--primary-light);
+            opacity: 0.3;
+        }
+
+        .quote-card-author {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 15px;
+            text-align: right;
+        }
+
+        .quote-card-category {
+            display: inline-block;
+            padding: 4px 12px;
+            background-color: var(--primary-light);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-bottom: 15px;
+        }
+
+        .quote-card-share {
+            display: flex;
+            gap: 8px;
+        }
+
+        .quote-card-share button {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            color: white;
+        }
+
+        .quote-card-share button:hover {
+            transform: scale(1.1);
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--light-card);
+            padding: 40px 0;
+            text-align: center;
+            border-top: 1px solid var(--light-border);
+            transition: var(--transition);
+        }
+
+        body.dark-mode footer {
+            background-color: var(--dark-card);
+            border-color: var(--dark-border);
+        }
+
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .footer-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .footer-links a {
+            color: inherit;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+
+        .copyright {
+            color: #777;
+            font-size: 0.9rem;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            nav ul {
+                gap: 15px;
+            }
+            
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            
+            .quote-content {
+                font-size: 1.3rem;
+            }
+            
+            .quote-library {
+                grid-template-columns: 1fr;
+            }
+            
+            .share-buttons {
+                justify-content: center;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            animation: slideInRight 0.3s ease, slideOutRight 0.3s ease 2.7s forwards;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // Sample quotes data
+        const quotesData = [
+            { id: 1, text: "The only way to do great work is to love what you do.", author: "Steve Jobs", category: "success" },
+            { id: 2, text: "Your time is limited, so don't waste it living someone else's life.", author: "Steve Jobs", category: "mindset" },
+            { id: 3, text: "The future belongs to those who believe in the beauty of their dreams.", author: "Eleanor Roosevelt", category: "success" },
+            { id: 4, text: "It does not matter how slowly you go as long as you do not stop.", author: "Confucius", category: "discipline" },
+            { id: 5, text: "The only impossible journey is the one you never begin.", author: "Tony Robbins", category: "mindset" },
+            { id: 6, text: "Happiness is not something ready made. It comes from your own actions.", author: "Dalai Lama", category: "happiness" },
+            { id: 7, text: "Success is not final, failure is not fatal: It is the courage to continue that counts.", author: "Winston Churchill", category: "success" },
+            { id: 8, text: "The mind is everything. What you think you become.", author: "Buddha", category: "mindset" },
+            { id: 9, text: "Discipline is the bridge between goals and accomplishment.", author: "Jim Rohn", category: "discipline" },
+            { id: 10, text: "The greatest happiness you can have is knowing that you do not necessarily require happiness.", author: "William Saroyan", category: "happiness" },
+            { id: 11, text: "Don't be afraid to give up the good to go for the great.", author: "John D. Rockefeller", category: "success" },
+            { id: 12, text: "Your positive action combined with positive thinking results in success.", author: "Shiv Khera", category: "mindset" },
+            { id: 13, text: "We are what we repeatedly do. Excellence, then, is not an act, but a habit.", author: "Aristotle", category: "discipline" },
+            { id: 14, text: "Happiness is when what you think, what you say, and what you do are in harmony.", author: "Mahatma Gandhi", category: "happiness" },
+            { id: 15, text: "The only place where success comes before work is in the dictionary.", author: "Vidal Sassoon", category: "success" }
+        ];
+
+        // Get quote of the day based on date
+        const getQuoteOfTheDay = () => {
+            const today = new Date();
+            const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / (1000 * 60 * 60 * 24));
+            return quotesData[dayOfYear % quotesData.length];
+        };
+
+        // Main App Component
+        const App = () => {
+            const [darkMode, setDarkMode] = React.useState(false);
+            const [activeTab, setActiveTab] = React.useState('home');
+            const [searchQuery, setSearchQuery] = React.useState('');
+            const [activeCategory, setActiveCategory] = React.useState('all');
+            const [toastMessage, setToastMessage] = React.useState('');
+            const [loading, setLoading] = React.useState(false);
+
+            // Toggle dark mode
+            const toggleDarkMode = () => {
+                setDarkMode(!darkMode);
+                document.body.classList.toggle('dark-mode');
+            };
+
+            // Show toast message
+            const showToast = (message) => {
+                setToastMessage(message);
+                setTimeout(() => setToastMessage(''), 3000);
+            };
+
+            // Copy quote to clipboard
+            const copyToClipboard = (text) => {
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast('Quote copied to clipboard!'))
+                    .catch(err => console.error('Failed to copy: ', err));
+            };
+
+            // Share quote on social media
+            const shareOnWhatsApp = (text) => {
+                const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
+                window.open(url, '_blank');
+            };
+
+            const shareOnTwitter = (text) => {
+                const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+                window.open(url, '_blank');
+            };
+
+            const shareOnFacebook = (text) => {
+                const url = `https://www.facebook.com/sharer/sharer.php?quote=${encodeURIComponent(text)}`;
+                window.open(url, '_blank');
+            };
+
+            // Filter quotes based on search and category
+            const filteredQuotes = quotesData.filter(quote => {
+                const matchesSearch = searchQuery === '' || 
+                    quote.text.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                    quote.author.toLowerCase().includes(searchQuery.toLowerCase());
+                
+                const matchesCategory = activeCategory === 'all' || quote.category === activeCategory;
+                
+                return matchesSearch && matchesCategory;
+            });
+
+            // Quote of the day
+            const quoteOfTheDay = getQuoteOfTheDay();
+
+            return (
+                <div>
+                    {/* Header */}
+                    <header>
+                        <div className="container">
+                            <div className="header-content">
+                                <div className="logo">
+                                    <i className="fas fa-spa"></i>
+                                    <span>DailySpark</span>
+                                </div>
+                                <nav>
+                                    <ul>
+                                        <li><a 
+                                            href="#home" 
+                                            className={activeTab === 'home' ? 'active' : ''}
+                                            onClick={() => setActiveTab('home')}
+                                        >Home</a></li>
+                                        <li><a 
+                                            href="#library" 
+                                            className={activeTab === 'library' ? 'active' : ''}
+                                            onClick={() => setActiveTab('library')}
+                                        >Quote Library</a></li>
+                                        <li><a href="#about">About</a></li>
+                                    </ul>
+                                </nav>
+                                <button className="theme-toggle" onClick={toggleDarkMode}>
+                                    {darkMode ? <i className="fas fa-sun"></i> : <i className="fas fa-moon"></i>}
+                                </button>
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* Hero Section */}
+                    {activeTab === 'home' && (
+                        <section className="hero">
+                            <div className="container">
+                                <h1>Ignite Your Day with Inspiration</h1>
+                                <p>Discover daily motivational quotes to spark your creativity, boost your productivity, and transform your mindset.</p>
+                                <button className="cta-button" onClick={() => setActiveTab('library')}>
+                                    Explore Quotes <i className="fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </section>
+                    )}
+
+                    <div className="container">
+                        {/* Quote of the Day */}
+                        {activeTab === 'home' && (
+                            <section className="quote-of-day">
+                                <h2 className="section-title">
+                                    <i className="fas fa-calendar-day"></i>
+                                    Quote of the Day
+                                </h2>
+                                <div className="quote-content">
+                                    {quoteOfTheDay.text}
+                                </div>
+                                <div className="quote-author">— {quoteOfTheDay.author}</div>
+                                <div className="share-buttons">
+                                    <button className="share-button whatsapp" onClick={() => shareOnWhatsApp(`${quoteOfTheDay.text} - ${quoteOfTheDay.author}`)}>
+                                        <i className="fab fa-whatsapp"></i> WhatsApp
+                                    </button>
+                                    <button className="share-button twitter" onClick={() => shareOnTwitter(`${quoteOfTheDay.text} - ${quoteOfTheDay.author}`)}>
+                                        <i className="fab fa-twitter"></i> Twitter
+                                    </button>
+                                    <button className="share-button facebook" onClick={() => shareOnFacebook(`${quoteOfTheDay.text} - ${quoteOfTheDay.author}`)}>
+                                        <i className="fab fa-facebook-f"></i> Facebook
+                                    </button>
+                                    <button className="share-button copy" onClick={() => copyToClipboard(`${quoteOfTheDay.text} - ${quoteOfTheDay.author}`)}>
+                                        <i className="fas fa-copy"></i> Copy
+                                    </button>
+                                </div>
+                            </section>
+                        )}
+
+                        {/* Search and Categories */}
+                        {activeTab === 'library' && (
+                            <section className="search-section">
+                                <div className="search-bar">
+                                    <input 
+                                        type="text" 
+                                        placeholder="Search for quotes or authors..." 
+                                        value={searchQuery}
+                                        onChange={(e) => setSearchQuery(e.target.value)}
+                                    />
+                                    <button>
+                                        <i className="fas fa-search"></i>
+                                    </button>
+                                </div>
+                                <div className="categories">
+                                    <div 
+                                        className={`category ${activeCategory === 'all' ? 'active' : ''}`}
+                                        onClick={() => setActiveCategory('all')}
+                                    >All</div>
+                                    <div 
+                                        className={`category ${activeCategory === 'success' ? 'active' : ''}`}
+                                        onClick={() => setActiveCategory('success')}
+                                    >Success</div>
+                                    <div 
+                                        className={`category ${activeCategory === 'mindset' ? 'active' : ''}`}
+                                        onClick={() => setActiveCategory('mindset')}
+                                    >Mindset</div>
+                                    <div 
+                                        className={`category ${activeCategory === 'discipline' ? 'active' : ''}`}
+                                        onClick={() => setActiveCategory('discipline')}
+                                    >Discipline</div>
+                                    <div 
+                                        className={`category ${activeCategory === 'happiness' ? 'active' : ''}`}
+                                        onClick={() => setActiveCategory('happiness')}
+                                    >Happiness</div>
+                                </div>
+                            </section>
+                        )}
+
+                        {/* Quote Library */}
+                        {activeTab === 'library' && (
+                            <section className="quote-library">
+                                {filteredQuotes.length > 0 ? (
+                                    filteredQuotes.map(quote => (
+                                        <div key={quote.id} className="quote-card">
+                                            <div className="quote-text">{quote.text}</div>
+                                            <div className="quote-card-author">— {quote.author}</div>
+                                            <div className="quote-card-category">{quote.category}</div>
+                                            <div className="quote-card-share">
+                                                <button 
+                                                    className="whatsapp" 
+                                                    onClick={() => shareOnWhatsApp(`${quote.text} - ${quote.author}`)}
+                                                    title="Share on WhatsApp"
+                                                >
+                                                    <i className="fab fa-whatsapp"></i>
+                                                </button>
+                                                <button 
+                                                    className="twitter" 
+                                                    onClick={() => shareOnTwitter(`${quote.text} - ${quote.author}`)}
+                                                    title="Share on Twitter"
+                                                >
+                                                    <i className="fab fa-twitter"></i>
+                                                </button>
+                                                <button 
+                                                    className="facebook" 
+                                                    onClick={() => shareOnFacebook(`${quote.text} - ${quote.author}`)}
+                                                    title="Share on Facebook"
+                                                >
+                                                    <i className="fab fa-facebook-f"></i>
+                                                </button>
+                                                <button 
+                                                    className="copy" 
+                                                    onClick={() => copyToClipboard(`${quote.text} - ${quote.author}`)}
+                                                    title="Copy to clipboard"
+                                                >
+                                                    <i className="fas fa-copy"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))
+                                ) : (
+                                    <div style={{gridColumn: '1 / -1', textAlign: 'center', padding: '40px'}}>
+                                        <i className="fas fa-search" style={{fontSize: '3rem', marginBottom: '20px', opacity: 0.5}}></i>
+                                        <h3>No quotes found</h3>
+                                        <p>Try adjusting your search or category filter</p>
+                                    </div>
+                                )}
+                            </section>
+                        )}
+                    </div>
+
+                    {/* Footer */}
+                    <footer>
+                        <div className="container">
+                            <div className="footer-content">
+                                <div className="footer-logo">
+                                    <i className="fas fa-spa"></i> DailySpark
+                                </div>
+                                <div className="footer-links">
+                                    <a href="#home">Home</a>
+                                    <a href="#library">Quotes</a>
+                                    <a href="#about">About</a>
+                                    <a href="#contact">Contact</a>
+                                    <a href="#privacy">Privacy</a>
+                                </div>
+                                <div className="copyright">
+                                    &copy; {new Date().getFullYear()} DailySpark. All rights reserved.
+                                </div>
+                            </div>
+                        </div>
+                    </footer>
+
+                    {/* Toast Notification */}
+                    {toastMessage && (
+                        <div className="toast">
+                            {toastMessage}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        // Render the App
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
